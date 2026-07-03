@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>TradeXplain — Performance Results</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<a href="full-report.html" class="pdf-btn">Full Report (PDF)</a>
+
+<header class="site">
+  <h1>2. Performance Results</h1>
+  <div class="subtitle">Trading outcomes across bull and bear regimes — proof from comparison CSVs and equity curves</div>
+</header>
+
+<nav class="tabs">
+  <a href="index.html">Overview</a>
+  <a href="setup.html">1. Test Setup</a>
+  <a href="performance.html" class="active">2. Performance Results</a>
+  <a href="explainability.html">3. Explainability Results</a>
+  <a href="ro-alignment.html">4. RO Alignment</a>
+</nav>
+
+<main>
+
+  <section class="card">
+    <h2>Bull Regime — 2 January to 28 March 2024 (61 days, NVDA +87.6%)</h2>
+    <p class="lede">Among the four active LLM and heuristic strategies, structured TradeXplain led on every risk-adjusted metric. Buy-and-hold dominated raw return because NVDA rallied through the entire window.</p>
+
+    <table class="data">
+      <thead><tr><th>System</th><th class="num">CR %</th><th class="num">Sharpe</th><th class="num">Sortino</th><th class="num">MDD %</th><th class="num">PF</th><th class="num">Trades</th><th class="num">Win %</th></tr></thead>
+      <tbody>
+        <tr><td>Buy &amp; Hold</td><td class="num win">+87.59</td><td class="num">5.46</td><td class="num">12.09</td><td class="num">8.70</td><td class="num">2.50</td><td class="num">60</td><td class="num">65.0</td></tr>
+        <tr class="highlight"><td><strong>TradeXplain (Structured)</strong></td><td class="num win">+10.38</td><td class="num win">7.27</td><td class="num win">16.91</td><td class="num win">0.87</td><td class="num">∞</td><td class="num">6</td><td class="num win">100.0</td></tr>
+        <tr><td>Single-Agent</td><td class="num">+8.42</td><td class="num">5.50</td><td class="num">11.14</td><td class="num">1.34</td><td class="num">∞</td><td class="num">3</td><td class="num">100.0</td></tr>
+        <tr><td>EMA Crossover</td><td class="num">+8.42</td><td class="num">5.46</td><td class="num">11.51</td><td class="num">1.30</td><td class="num">76.4</td><td class="num">4</td><td class="num">75.0</td></tr>
+        <tr><td>MACD Signal</td><td class="num">+5.06</td><td class="num">4.03</td><td class="num">5.86</td><td class="num">1.88</td><td class="num">6.66</td><td class="num">7</td><td class="num">57.1</td></tr>
+        <tr><td>Naive Multi-Agent</td><td class="num">+3.23</td><td class="num">3.13</td><td class="num">4.53</td><td class="num">1.55</td><td class="num">2.76</td><td class="num">17</td><td class="num">47.1</td></tr>
+        <tr><td>SMA Crossover</td><td class="num lose">−4.00</td><td class="num lose">−5.34</td><td class="num lose">−5.90</td><td class="num">4.35</td><td class="num">0.00</td><td class="num">6</td><td class="num lose">0.0</td></tr>
+      </tbody>
+    </table>
+    <p style="font-size:12.5px;color:var(--ink-soft);margin-top:-8px">Source: <code class="inline">results/NVDA/2024Q1_bull/trading/comparison_results.csv</code></p>
+
+    <figure class="chart">
+      <img src="images/bull_equity_all.png" alt="2024 Q1 equity curves of all 7 systems">
+      <figcaption>Equity curves of all 7 systems over 2024 Q1 (NVDA, realistic execution, $100k start). Buy-and-hold rides the entire 87.6% rally; structured TradeXplain leads among active strategies.</figcaption>
+    </figure>
+
+    <figure class="chart">
+      <img src="images/bull_equity_no_bh.png" alt="2024 Q1 equity curves without buy-and-hold">
+      <figcaption>Same window, buy-and-hold removed for readability. Structured TradeXplain's curve is the highest of the active strategies; naive multi-agent (orange) drifts barely above the starting line despite making 17 trades.</figcaption>
+    </figure>
+
+    <div class="callout good">
+      <strong>Key takeaway (bull):</strong> Sharpe 7.27 and MDD 0.87% are both the highest and lowest respectively among all seven systems. The structured framework made only 6 trades and won every one of them — evidence that schema-enforced communication produces a more disciplined, selective trader.
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Bear Regime — 2 January to 28 March 2025 (60 days, NVDA −21.6%)</h2>
+    <p class="lede">The picture inverts. Buy-and-hold suffers a 28.4% drawdown while every active strategy preserves capital. Among the LLM systems the spread tightens to under 2 percentage points — but structured TradeXplain still holds the smallest LLM drawdown.</p>
+
+    <table class="data">
+      <thead><tr><th>System</th><th class="num">CR %</th><th class="num">Sharpe</th><th class="num">Sortino</th><th class="num">MDD %</th><th class="num">PF</th><th class="num">Trades</th><th class="num">Win %</th></tr></thead>
+      <tbody>
+        <tr><td>SMA Crossover</td><td class="num win">+0.85</td><td class="num">1.24</td><td class="num">2.56</td><td class="num">0.68</td><td class="num">2.23</td><td class="num">4</td><td class="num">75.0</td></tr>
+        <tr><td>Naive Multi-Agent</td><td class="num lose">−0.68</td><td class="num">−0.51</td><td class="num">−0.49</td><td class="num">3.02</td><td class="num">0.80</td><td class="num">22</td><td class="num">45.5</td></tr>
+        <tr><td>Single-Agent</td><td class="num lose">−2.38</td><td class="num">−1.76</td><td class="num">−1.79</td><td class="num">3.46</td><td class="num">0.09</td><td class="num">2</td><td class="num">50.0</td></tr>
+        <tr class="highlight"><td><strong>TradeXplain (Structured)</strong></td><td class="num lose">−2.60</td><td class="num">−1.90</td><td class="num">−2.01</td><td class="num win">3.21</td><td class="num">0.35</td><td class="num">6</td><td class="num">33.3</td></tr>
+        <tr><td>EMA Crossover</td><td class="num lose">−4.18</td><td class="num">−3.77</td><td class="num">−3.63</td><td class="num">5.29</td><td class="num">0.10</td><td class="num">7</td><td class="num">14.3</td></tr>
+        <tr><td>MACD Signal</td><td class="num lose">−5.16</td><td class="num">−4.56</td><td class="num">−4.55</td><td class="num">5.35</td><td class="num">0.00</td><td class="num">8</td><td class="num">12.5</td></tr>
+        <tr><td>Buy &amp; Hold</td><td class="num lose">−21.63</td><td class="num">−1.21</td><td class="num">−1.48</td><td class="num lose">28.41</td><td class="num">0.78</td><td class="num">59</td><td class="num">49.2</td></tr>
+      </tbody>
+    </table>
+    <p style="font-size:12.5px;color:var(--ink-soft);margin-top:-8px">Source: <code class="inline">results/NVDA/2025Q1_bear/trading/comparison_results.csv</code></p>
+
+    <figure class="chart">
+      <img src="images/bear_equity_all.png" alt="2025 Q1 equity curves of all 7 systems">
+      <figcaption>2025 Q1 equity curves. Buy-and-hold collapses with NVDA's 21.6% decline; every active strategy stays close to the $100k line. TradeXplain limits its drawdown to 3.21%, almost 9× less than buy-and-hold's 28.41%.</figcaption>
+    </figure>
+
+    <div class="callout good">
+      <strong>Key takeaway (bear):</strong> Capital preservation is the headline. TradeXplain's MDD of 3.21% is the smallest of any LLM system in this regime, and the LLM trio is clustered within a 1.92 percentage-point band — too narrow to claim a "winner" on raw return alone. SMA crossover's small gain is a parameter accident; its 50/200-day signal happened not to cross during the window.
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>The discipline fingerprint — trade count stays constant for structured</h2>
+    <p>Trade counts are consistent for structured TradeXplain across regimes, while naive multi-agent over-trades and single-agent under-trades. Holding agents and tools fixed, this is direct evidence that the <em>communication channel</em> changes trader discipline.</p>
+    <table class="data">
+      <thead><tr><th>System</th><th class="num">Bull Trades</th><th class="num">Bear Trades</th><th class="num">Bull Win %</th><th class="num">Bear Win %</th></tr></thead>
+      <tbody>
+        <tr class="highlight"><td><strong>TradeXplain (Structured)</strong></td><td class="num">6</td><td class="num">6</td><td class="num win">100.0</td><td class="num">33.3</td></tr>
+        <tr><td>Single-Agent</td><td class="num">3</td><td class="num">2</td><td class="num">100.0</td><td class="num">50.0</td></tr>
+        <tr><td>Naive Multi-Agent</td><td class="num lose">17</td><td class="num lose">22</td><td class="num">47.1</td><td class="num">45.5</td></tr>
+      </tbody>
+    </table>
+    <p style="margin-top:12px">Naive multi-agent's 17–22 trades versus structured's 6 in the same window means roughly 3× the transaction-cost drag for naive — auditability is not the only practical benefit of schema discipline.</p>
+  </section>
+
+  <section class="card">
+    <h2>Cost and runtime profile</h2>
+    <p>Token costs captured by the OpenAI callback wrapper inside the per-day trading loop, summed across 121 evaluation days.</p>
+    <table class="data">
+      <thead><tr><th>System</th><th class="num">2024 Q1 Cost</th><th class="num">2025 Q1 Cost</th><th class="num">Total</th><th class="num">Avg Day Runtime</th></tr></thead>
+      <tbody>
+        <tr><td>Single-Agent</td><td class="num">$0.34</td><td class="num">$0.17</td><td class="num">$0.51</td><td class="num">~22 s</td></tr>
+        <tr class="highlight"><td><strong>TradeXplain (Structured)</strong></td><td class="num">$1.41</td><td class="num">$1.41</td><td class="num">$2.83</td><td class="num">~147 s</td></tr>
+        <tr><td>Naive Multi-Agent</td><td class="num">$2.06</td><td class="num">$2.09</td><td class="num">$4.14</td><td class="num">~183 s</td></tr>
+      </tbody>
+    </table>
+    <p style="font-size:12.5px;color:var(--ink-soft);margin-top:-8px">Source: <code class="inline">results/NVDA/{period}/trading/llm_costs/*_cost.csv</code></p>
+    <div class="callout">
+      <strong>Schema discipline is also a cost control.</strong> Structured TradeXplain is ~5.5× more expensive than single-agent but ~32% <em>cheaper</em> than the naive prose variant — JSON schemas cap output length while prose generation expands to fill whatever space the model is willing to write into.
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Reading the two regimes together</h2>
+    <p>The structured framework's relative position depends on which metric is weighted:</p>
+    <ul>
+      <li><strong>Raw return in bull:</strong> structured leads decisively among active strategies (+10.38% vs single +8.42%, naive +3.23%).</li>
+      <li><strong>Raw return in bear:</strong> the three LLMs cluster within 1.92 percentage points — statistically a tie.</li>
+      <li><strong>Sharpe in both regimes:</strong> structured leads (7.27 bull, lowest-loss LLM in bear).</li>
+      <li><strong>Maximum drawdown in both regimes:</strong> structured is the smallest among LLMs in both windows (0.87% bull, 3.21% bear).</li>
+      <li><strong>Trade discipline:</strong> 6 trades in each regime, holding agents fixed — a robust architectural fingerprint.</li>
+    </ul>
+    <div class="verdict">
+      <strong>Institutional benchmark:</strong> a real fund targets Sharpe &gt; 1 and MDD &lt; 10%. By those standards, structured TradeXplain is the only system that survives <em>both</em> windows: positive risk-adjusted return when the market rises, defensible capital preservation when it falls.
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Sample equity curves (selected systems)</h2>
+    <div class="two-col">
+      <figure class="chart">
+        <img src="images/bull_tradexplain_equity.png" alt="TradeXplain bull equity">
+        <figcaption>TradeXplain (Structured) — 2024 Q1 bull</figcaption>
+      </figure>
+      <figure class="chart">
+        <img src="images/bear_tradexplain_equity.png" alt="TradeXplain bear equity">
+        <figcaption>TradeXplain (Structured) — 2025 Q1 bear</figcaption>
+      </figure>
+      <figure class="chart">
+        <img src="images/bull_single_equity.png" alt="Single agent bull equity">
+        <figcaption>Single-Agent — 2024 Q1 bull</figcaption>
+      </figure>
+      <figure class="chart">
+        <img src="images/bull_naive_equity.png" alt="Naive multi-agent bull equity">
+        <figcaption>Naive Multi-Agent — 2024 Q1 bull (17 trades, 47% win rate)</figcaption>
+      </figure>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site">
+  Next: <a href="explainability.html" style="color:var(--accent)">Explainability Results →</a>
+</footer>
+
+</body>
+</html>

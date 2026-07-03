@@ -1,0 +1,16 @@
+date,system,action,explanation_chars,your_score,your_notes
+2024-01-03,single_agent,BUY,2915,4,Comprehensive 6-section analysis with specific metrics; minor implausible 50/200 SMA values.
+2024-01-03,naive_multi_agent,BUY,627,3,Concise structured-style prose; rationale sound but lacks numeric specificity.
+2024-01-03,tradexplain_structured,BUY,781,4,JSON with four specific risk_flags and internally consistent rationale.
+2024-01-11,single_agent,BUY,2986,4,"Detailed prose; cites prices, partnerships, BoA target."
+2024-01-11,naive_multi_agent,BUY,618,3,Brief markdown bullets; rationale clear but generic.
+2024-01-11,tradexplain_structured,BUY,768,4,Fielded rationale referencing trader signals and 3 concrete risks.
+2024-01-26,single_agent,BUY,2931,4,"Notes 24% gain; cites P/E and forward P/E; clear bullish thesis."
+2024-01-26,naive_multi_agent,HOLD,935,4,Well-reasoned hold citing RSI overbought and valuation; coherent contrarian view.
+2024-01-26,tradexplain_structured,BUY,690,4,Acknowledges overbought risks but proceeds with Half position; consistent.
+2024-02-29,single_agent,BUY,3121,4,"Detailed; cites $80→$77 correction and Morgan Stanley $750 target."
+2024-02-29,naive_multi_agent,BUY,640,3,Brief bullet form; rationale sound but compressed.
+2024-02-29,tradexplain_structured,BUY,659,4,JSON with three explicit risk_flags and balanced reasoning.
+2024-03-11,single_agent,HOLD,2702,3,Sound HOLD logic but contains an implausible price citation ($925.99 vs DCF $104.71).
+2024-03-11,naive_multi_agent,HOLD,1142,4,Multi-line rationale with four specific risk flags; internally consistent.
+2024-03-11,tradexplain_structured,HOLD,743,4,JSON references V1-V3 framework cleanly; risks well-listed.

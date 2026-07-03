@@ -1,0 +1,136 @@
+===================Finnhub.io=======================
+Jason Liew
+jasonkingliew@gmail.com
+password: jason123
+
+https://finnhub.io/dashboard
+API key: d7f65k1r01qpjqqjjer0d7f65k1r01qpjqqjjerg
+
+Step 3 — Run the script for your backtest periods
+
+
+cd C:\Users\User\Desktop\tradeExperiment\tradeXplain
+
+python download_finnhub_news.py --ticker NVDA --start 2024-01-01 --end 2024-03-31
+python download_finnhub_news.py --ticker NVDA --start 2025-01-01 --end 2025-03-31
+python download_finnhub_news.py --global-market --start 2024-01-01 --end 2024-03-31
+python download_finnhub_news.py --global-market --start 2025-01-01 --end 2025-03-31
+
+What Output to Expect
+
+============================================================
+  Ticker     : NVDA
+  Date range : 2024-01-01 → 2024-03-31
+  Output     : C:\...\results\data\finnhub_data\news_data\NVDA_data_formatted.json
+============================================================
+
+  [1/4] Fetching 2024-01-01 → 2024-01-30 ... 47 articles across 22 days
+  [2/4] Fetching 2024-01-31 → 2024-02-29 ... 53 articles across 24 days
+  [3/4] Fetching 2024-03-01 → 2024-03-30 ... 41 articles across 19 days
+  [4/4] Fetching 2024-03-31 → 2024-03-31 ... 3 articles across 1 days
+
+============================================================
+  Done.
+  New articles fetched : 144
+  New days covered     : 66
+  Total days in file   : 66  (includes any prior downloads)
+  Saved to             : C:\...\results\data\finnhub_data\news_data\NVDA_data_formatted.json
+============================================================
+The whole run takes about 15 seconds (4 API calls with 1.1s sleep between them). After that, y
+our backtests will have real historical Reuters/Bloomberg-sourced financial news for every trading day, 
+with no rate limiting during the backtest itself.
+============================================================
+#Charts only
+python evaluation/run_evaluation.py --symbol NVDA --start 2025-01-01 --end 2025-03-31 --chart-only --exclude buy_hold 
+
+#Run 
+python evaluation/run_evaluation.py --symbol NVDA --start 2025-01-01 --end 2025-03-31 --capital 100000 --systems tradexplain_structured
+python evaluation/run_evaluation.py --symbol NVDA --start 2025-01-01 --end 2025-03-31 --capital 100000 --systems single_agent
+python evaluation/run_evaluation.py --symbol NVDA --start 2025-01-01 --end 2025-03-31 --capital 100000 --systems naive_multi_agent
+
+python evaluation/run_evaluation.py --symbol NVDA --start 2025-01-01 --end 2025-03-31 --capital 100000 --systems buy_hold ema_crossover sma_crossover macd_signal
+
+==========================================================
+#How to install in another place:
+
+# 1. Create conda env
+conda create -n trading_bot_junxian_fyp python=3.11
+conda activate trading_bot_junxian_fyp
+
+# 2. Install all packages
+pip install -r requirements.txt
+
+# 3. Install PyTorch separately (choose one):
+pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu121
+
+# CPU only:
+pip install torch torchvision torchaudio
+
+
+# Delete
+conda remove -n trading_bot_junxian_fyp --all
+-----------
+TMUX:
+-----------
+# Create
+tmux new -s junxian_fyp
+
+# Detach (while inside session)
+Ctrl+B then D
+
+# List sessions
+tmux ls
+
+# Attach
+tmux attach -t junxian_fyp
+
+# Delete
+tmux kill-session -t junxian_fyp
+=================================================
+
+====for explainability=====
+/media/nine/HD_2/jx/FYP/tradeXplain/evaluation/run_explainability.py \
+    --symbol NVDA \
+    --logs-dir eval_results/NVDA \
+    --decisions-dir results/NVDA/evaluation/realistic \
+    --output-dir results/NVDA/evaluation/realistic \
+    --period-label 2025Q1 \
+    --judge-model gpt-4o-mini
+
+
+
+
+
+
+
+#Baseline
+python evaluation/run_evaluation.py --symbol NVDA --start 2025-01-02 --end 2025-01-31 --capital 10000 --execution-mode realistic --systems buy_hold ema_crossover rsi_mean_reversion sma_crossover macd_signal 
+
+python evaluation/run_evaluation.py --symbol NVDA --start 2025-01-02 --end 2025-01-31 --capital 10000 --execution-mode realistic --systems buy_hold
+
+# Offers fresh start and Resume — just run the same command, no deletion needed. It auto-detects the existing CSV:
+python evaluation/run_evaluation.py --symbol NVDA --start 2025-01-02 --end 2025-01-31 --capital 10000 --execution-mode realistic --systems tradexplain_structured
+
+
+python evaluation/run_evaluation.py --symbol NVDA --start 2022-04-01 --end 2022-06-30 --capital 10000 --execution-mode realistic --systems single_agent tradexplain_structured
+
+
+#test
+#python evaluation/run_evaluation.py --symbol NVDA --start 2024-01-02 --end 2024-03-29 --capital 10000 --execution-mode realistic --systems single_agent 
+
+
+#The whole thing:
+python evaluation/run_evaluation.py --symbol NVDA --start 2024-01-02 --end 2024-03-29 --capital 10000 --execution-mode realistic --systems tradexplain_structured naive_multi_agent single_agent buy_hold ema_crossover sma_crossover macd_signal
+
+
+#after tha run apple:
+python evaluation/run_evaluation.py --symbol AAPL --start 2024-01-02 --end 2024-03-29 --capital 10000 --execution-mode realistic --systems tradexplain_structured naive_multi_agent single_agent buy_hold ema_crossover sma_crossover macd_signal
+
+
+#ideal vs realistic on nvidia or apple
+python evaluation/run_evaluation.py --symbol NVDA --start 2024-01-02 --end 2024-03-29 --capital 10000 --execution-mode ideal --systems tradexplain_structured
+
+#comparison_equity:
+python evaluation/comparison_chart.py --dir results/NVDA/evaluation/realistic --symbol NVDA --start 2024-01-02 --end 2024-03-29
+
+python evaluation/comparison_chart.py --dir results/NVDA/evaluation/realistic --symbol NVDA --start 2024-01-02 --end 2024-03-29 --exclude buy_hold

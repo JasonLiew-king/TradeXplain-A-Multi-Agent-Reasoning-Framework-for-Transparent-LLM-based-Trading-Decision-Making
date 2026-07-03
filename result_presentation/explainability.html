@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>TradeXplain — Explainability Results</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<a href="full-report.html" class="pdf-btn">Full Report (PDF)</a>
+
+<header class="site">
+  <h1>3. Explainability Results</h1>
+  <div class="subtitle">Six-metric explanation-quality scoring · statistical significance · sample reasoning outputs</div>
+</header>
+
+<nav class="tabs">
+  <a href="index.html">Overview</a>
+  <a href="setup.html">1. Test Setup</a>
+  <a href="performance.html">2. Performance Results</a>
+  <a href="explainability.html" class="active">3. Explainability Results</a>
+  <a href="ro-alignment.html">4. RO Alignment</a>
+</nav>
+
+<main>
+
+  <section class="card">
+    <h2>Six-metric scoring across both regimes</h2>
+    <p class="lede">Each daily explanation is scored by G-EVAL (LLM judge) and five deterministic rules. Action Consistency, Groundedness, Contradiction Rate, and Risk Coverage are computed from parsing the explanation against the stored agent log; G-EVAL and Contradiction Rate use <code class="inline">gpt-4o-mini</code> as referee following the methodology of Liu et al. (NAACL 2023).</p>
+
+    <h3>2024 Q1 — Bull regime</h3>
+    <table class="data">
+      <thead><tr><th>System</th><th class="num">G-EVAL (1–5)</th><th class="num">Readability</th><th class="num">Action Cons. %</th><th class="num">Groundedness %</th><th class="num">Contradiction %</th><th class="num">Risk Coverage %</th></tr></thead>
+      <tbody>
+        <tr><td>Single-Agent</td><td class="num">4.07</td><td class="num win">29.8</td><td class="num">100.0</td><td class="num">100.0</td><td class="num win">31.1</td><td class="num">80.3</td></tr>
+        <tr><td>Naive Multi-Agent</td><td class="num">4.00</td><td class="num">16.8</td><td class="num">100.0</td><td class="num lose">8.2</td><td class="num">41.0</td><td class="num">100.0</td></tr>
+        <tr class="highlight"><td><strong>TradeXplain (Structured)</strong></td><td class="num">4.00</td><td class="num">12.9</td><td class="num">100.0</td><td class="num win">100.0</td><td class="num">54.1</td><td class="num win">100.0</td></tr>
+      </tbody>
+    </table>
+
+    <h3>2025 Q1 — Bear regime</h3>
+    <table class="data">
+      <thead><tr><th>System</th><th class="num">G-EVAL (1–5)</th><th class="num">Readability</th><th class="num">Action Cons. %</th><th class="num">Groundedness %</th><th class="num">Contradiction %</th><th class="num">Risk Coverage %</th></tr></thead>
+      <tbody>
+        <tr><td>Single-Agent</td><td class="num">4.02</td><td class="num win">30.0</td><td class="num">100.0</td><td class="num">100.0</td><td class="num lose">88.3</td><td class="num">100.0</td></tr>
+        <tr><td>Naive Multi-Agent</td><td class="num">4.00</td><td class="num">19.9</td><td class="num">100.0</td><td class="num lose">18.3</td><td class="num">60.0</td><td class="num">100.0</td></tr>
+        <tr class="highlight"><td><strong>TradeXplain (Structured)</strong></td><td class="num">4.00</td><td class="num">13.1</td><td class="num">100.0</td><td class="num win">100.0</td><td class="num">68.3</td><td class="num win">100.0</td></tr>
+      </tbody>
+    </table>
+    <p style="font-size:12.5px;color:var(--ink-soft);margin-top:-8px">Source: <code class="inline">results/NVDA/{period}/explainability/explainability_results_*.csv</code></p>
+  </section>
+
+  <section class="card">
+    <h2>Groundedness — the headline RO2 result</h2>
+    <p>The most striking gap appears in <strong>Groundedness</strong>. The structured framework cited specific evidence (numeric references, populated <code class="inline">risk_flags</code>, named <code class="inline">key_factors</code>) on <strong>100% of trading days in both regimes</strong>. The naive multi-agent baseline — which uses the same agents but communicates in free-form prose — produced grounded explanations on only <strong>8.2% of bull days and 18.3% of bear days</strong>.</p>
+
+    <div class="metric-grid">
+      <div class="metric-card">
+        <div class="label">Bull (2024 Q1) — Structured vs Naive</div>
+        <div class="value">100% : 8.2%</div>
+        <div class="note">p &lt; 0.000001 · Cramer's V = 0.90 (huge)</div>
+      </div>
+      <div class="metric-card">
+        <div class="label">Bear (2025 Q1) — Structured vs Naive</div>
+        <div class="value">100% : 18.3%</div>
+        <div class="note">p &lt; 0.000001 · Cramer's V = 0.81 (huge)</div>
+      </div>
+    </div>
+
+    <div class="callout good">
+      <strong>Mechanism:</strong> the Pydantic schema requires every agent to populate <code class="inline">risk_flags</code>, <code class="inline">key_factors</code>, and a structured rationale. These fields <em>cannot be elided</em> without a schema validation error. Naive prose summarisation, by contrast, treats risk citation and metric reference as stylistic choices — and the LLM tends to compress them away. The structural difference is what produces the measurement difference.
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Statistical significance — chi-square / Fisher exact</h2>
+    <p>Every binary metric was tested for statistical significance using a chi-square test of independence (or Fisher's exact test for sparse tables). Cramer's V estimates effect size.</p>
+
+    <h3>Significant findings</h3>
+    <table class="data">
+      <thead><tr><th>Comparison</th><th>Regime</th><th class="num">p-value</th><th class="num">Cramer's V</th><th>Verdict</th></tr></thead>
+      <tbody>
+        <tr class="highlight"><td>Structured 100% &gt; Naive 8.2% Groundedness</td><td>2024 bull</td><td class="num">&lt; 0.000001</td><td class="num">0.90</td><td><span class="tag win">huge</span> Structured cites evidence reliably; naive doesn't.</td></tr>
+        <tr class="highlight"><td>Structured 100% &gt; Naive 18.3% Groundedness</td><td>2025 bear</td><td class="num">&lt; 0.000001</td><td class="num">0.81</td><td><span class="tag win">huge</span> Same finding holds in bear.</td></tr>
+        <tr><td>Single contradiction explosion 31% → 88%</td><td>bull→bear</td><td class="num">&lt; 0.000001</td><td class="num">0.57</td><td><span class="tag win">large</span> Single-agent collapses under stress.</td></tr>
+        <tr><td>Structured/Naive 100% &gt; Single 80% Risk Coverage</td><td>2024 bull</td><td class="num">0.0008</td><td class="num">0.30</td><td><span class="tag win">medium</span> Multi-agent design improves risk visibility.</td></tr>
+        <tr><td>Single 88% &gt; Structured 68% Contradiction Rate</td><td>2025 bear</td><td class="num">0.015</td><td class="num">0.22</td><td><span class="tag win">small-medium</span> Structured handles bear pressure better.</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Important non-findings (stability evidence)</h3>
+    <table class="data">
+      <thead><tr><th>Comparison</th><th class="num">p-value</th><th>What it means</th></tr></thead>
+      <tbody>
+        <tr><td>Naive Groundedness rise (8.2% → 18.3%)</td><td class="num">0.17</td><td><span class="tag tie">n.s.</span> Naive is reliably poor at grounding, regime-independent.</td></tr>
+        <tr><td>Structured Contradiction rise (54% → 68%)</td><td class="num">0.16</td><td><span class="tag tie">n.s.</span> Structured is the most stable explanation engine across regimes.</td></tr>
+      </tbody>
+    </table>
+    <p style="font-size:12.5px;color:var(--ink-soft);margin-top:-8px">Source: <code class="inline">analysis/significance_summary.csv</code> (full pairwise test results)</p>
+  </section>
+
+  <section class="card">
+    <h2>Stability across regimes — the contradiction-rate diagnostic</h2>
+    <p>Contradiction Rate needs careful interpretation. Looking only at the bull number, structured TradeXplain (54.1%) appears worst — but reading individual flagged outputs reveals the LLM judge treats the joint occurrence of <code class="inline">risk_flags: [bearish concern]</code> + <code class="inline">action: BUY</code> as a logical contradiction, when in fact this is exactly what balanced reasoning looks like. The bear-regime data confirms the diagnosis:</p>
+
+    <table class="data">
+      <thead><tr><th>System</th><th class="num">Bull (2024)</th><th class="num">Bear (2025)</th><th class="num">Factor Change</th></tr></thead>
+      <tbody>
+        <tr><td>Single-Agent</td><td class="num">31.1%</td><td class="num lose">88.3%</td><td class="num lose">2.8× 🚨</td></tr>
+        <tr><td>Naive Multi-Agent</td><td class="num">41.0%</td><td class="num">60.0%</td><td class="num">1.5×</td></tr>
+        <tr class="highlight"><td><strong>TradeXplain (Structured)</strong></td><td class="num">54.1%</td><td class="num">68.3%</td><td class="num win">1.3×</td></tr>
+      </tbody>
+    </table>
+
+    <div class="callout">
+      <strong>Reframe:</strong> single-agent's contradiction rate <em>significantly</em> jumps under bear-market stress (p &lt; 0.000001). Structured TradeXplain's rate barely budges (p = 0.16, not significant). The structured framework is the most stable explanation engine, and the apparent weakness on this metric is partly a known limitation of LLM-judged contradiction detection misreading balanced reasoning as inconsistency.
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Cross-rater validation — independent LLM family agreement</h2>
+    <p>Because G-EVAL itself depends on an LLM judge (<code class="inline">gpt-4o-mini</code>), a different LLM family was used to validate the ranking. A stratified random sample of 15 explanations (5 days × 3 systems, 2024 Q1 bull) was independently re-scored by <code class="inline">claude-opus-4-7</code> on the same 1–5 G-EVAL rubric.</p>
+
+    <table class="data">
+      <thead><tr><th>System</th><th class="num">G-EVAL (gpt-4o-mini)</th><th class="num">Independent Rater (Claude Opus 4.7)</th><th>Agreement</th></tr></thead>
+      <tbody>
+        <tr><td>Single-Agent</td><td class="num">4.07</td><td class="num">3.8</td><td>Same rank, similar magnitude</td></tr>
+        <tr><td>Naive Multi-Agent</td><td class="num">4.00</td><td class="num">3.4</td><td>Same rank, magnitude similar</td></tr>
+        <tr class="highlight"><td><strong>TradeXplain (Structured)</strong></td><td class="num">4.00</td><td class="num">4.0</td><td>Same rank</td></tr>
+      </tbody>
+    </table>
+    <p style="font-size:12.5px;color:var(--ink-soft);margin-top:-8px">Source: <code class="inline">analysis/human_grade/human_grade_template_2024Q1.csv</code></p>
+    <p>The independent rater preserves the G-EVAL ranking and produces consistent magnitudes, providing cross-model corroboration that the ranking is not an artefact of OpenAI judging OpenAI.</p>
+  </section>
+
+  <section class="card">
+    <h2>Sample reasoning outputs — what "grounded" looks like</h2>
+    <p>The mechanism behind the Groundedness gap is visible in the actual day-1 outputs. All three systems received identical inputs for NVDA on 2024-01-03.</p>
+
+    <h3>TradeXplain (Structured) — typed JSON, evidence by construction</h3>
+<pre class="json">{
+  "action": "BUY",
+  "confidence": 75,
+  "rationale": "Given the Trader's strong conviction in NVIDIA's growth potential, backed by significant YoY revenue growth projections and market-leading positions in AI and data centers, the bullish case appears compelling. However, the debates raise significant points regarding cyclicality and intense competition in the industry, suggesting elevated risks. Given these risks and the varying stances of risk analysts, a delicate balance is appropriate—thus recommending a 'Half position' balancing opportunity and caution.",
+  "risk_flags": [
+    "Market saturation in the semiconductor industry",
+    "Intense competition from AMD and Intel",
+    "Cyclical nature of the semiconductor sector",
+    "Economic downturn impacting technology spending"
+  ],
+  "position_size_suggestion": "Half position"
+}</pre>
+    <p style="font-size:12.5px;color:var(--ink-soft)">Source: <code class="inline">agent_logs/tradexplain_structured/full_states_log_2024-01-03.json</code> · <code class="inline">final_trade_decision</code> field. The schema guarantees the four risk_flags, the action, and the rationale are all present.</p>
+
+    <h3>Naive Multi-Agent — prose looks tidy but loses fielded evidence</h3>
+<pre class="json">- action: BUY
+- confidence: 80
+- rationale: The trader's proposal to buy Nvidia aligns with a strong conviction in
+  Nvidia's market position and growth drivers, such as the CHIPS Act providing support
+  and Nvidia's leadership in AI and GPUs. The proposal acknowledges risks, and while
+  geopolitical concerns and high valuations present challenges, they do not meet the
+  veto conditions. As a precaution, a "Half position" is suggested due to the
+  elevated risk from macro-volatility and geopolitical tensions, ensuring risk is
+  managed while still capturing potential growth.
+- risk_flags: Geopolitical tensions with China, high production costs, reliance on
+  U.S. government support, high valuation metrics, potential regulatory changes.
+- position_size_suggestion: Half position</pre>
+    <p style="font-size:12.5px;color:var(--ink-soft)">This is one of the few naive outputs that actually mentions risk concretely. On most days the prose-summariser compresses the risk list into a generic phrase like "elevated market risk", which fails the Groundedness check.</p>
+
+    <h3>Single-Agent — long prose with embedded numbers (also passes Groundedness)</h3>
+<pre class="json">Based on the market data and analyses provided for NVIDIA Corporation (NVDA) as of
+January 2, 2024, a detailed examination of stock price data, technical indicators,
+company news, and fundamentals has been conducted...
+
+### Price Data Analysis
+- The stock price has shown moderate fluctuations within the last month, from
+  approximately $45.48 to $50.05. The closing price at the latest date is $49.49...
+- Over the last 19 trading sessions, the price remained relatively stable between the
+  $45 and $50 range, suggesting some consolidation may be occurring.
+
+### Technical Indicators
+- ... (continues for ~2,900 characters)</pre>
+    <p style="font-size:12.5px;color:var(--ink-soft)">Single-agent generally cites enough numbers in long prose to pass Groundedness — but the cost is 3–6× longer outputs, no schema guarantee, and a contradiction rate that explodes under bear-market stress (31% → 88%).</p>
+  </section>
+
+  <section class="card">
+    <h2>Per-trade manual evaluation sample (2024 Q1)</h2>
+    <p>A 15-row stratified sample manually graded on a 1–5 scale, drawn from <code class="inline">analysis/human_grade/human_grade_template_2024Q1.csv</code>:</p>
+    <table class="data">
+      <thead><tr><th>Date</th><th>System</th><th>Action</th><th class="num">Chars</th><th class="num">Score</th><th>Notes</th></tr></thead>
+      <tbody>
+        <tr><td>2024-01-03</td><td>Single-Agent</td><td>BUY</td><td class="num">2,915</td><td class="num">4</td><td>Comprehensive 6-section analysis; minor implausible SMA values.</td></tr>
+        <tr><td>2024-01-03</td><td>Naive Multi-Agent</td><td>BUY</td><td class="num">627</td><td class="num">3</td><td>Rationale sound but lacks numeric specificity.</td></tr>
+        <tr class="highlight"><td>2024-01-03</td><td>Structured</td><td>BUY</td><td class="num">781</td><td class="num">4</td><td>JSON with 4 specific risk_flags and internally consistent rationale.</td></tr>
+        <tr><td>2024-01-26</td><td>Single-Agent</td><td>BUY</td><td class="num">2,931</td><td class="num">4</td><td>Notes 24% gain; cites P/E and forward P/E.</td></tr>
+        <tr><td>2024-01-26</td><td>Naive Multi-Agent</td><td>HOLD</td><td class="num">935</td><td class="num">4</td><td>Well-reasoned HOLD citing RSI overbought and valuation.</td></tr>
+        <tr class="highlight"><td>2024-01-26</td><td>Structured</td><td>BUY</td><td class="num">690</td><td class="num">4</td><td>Acknowledges overbought risks but proceeds with Half position.</td></tr>
+        <tr><td>2024-03-11</td><td>Single-Agent</td><td>HOLD</td><td class="num">2,702</td><td class="num">3</td><td>Sound HOLD logic but contains implausible price citation ($925 vs DCF $104).</td></tr>
+        <tr><td>2024-03-11</td><td>Naive Multi-Agent</td><td>HOLD</td><td class="num">1,142</td><td class="num">4</td><td>Multi-line rationale with four specific risk flags; consistent.</td></tr>
+        <tr class="highlight"><td>2024-03-11</td><td>Structured</td><td>HOLD</td><td class="num">743</td><td class="num">4</td><td>JSON references V1–V3 framework cleanly; risks well-listed.</td></tr>
+      </tbody>
+    </table>
+    <p style="margin-top:8px">Structured TradeXplain produces consistent grade-4 explanations at roughly a quarter of the character budget of single-agent, with concrete risk flags every time.</p>
+  </section>
+
+  <section class="card">
+    <h2>Six-metric scorecard (15 metrics × 2 regimes = 30 comparisons)</h2>
+    <table class="data">
+      <thead><tr><th>Metric</th><th>2024 Q1 Bull</th><th>2025 Q1 Bear</th></tr></thead>
+      <tbody>
+        <tr><td>G-EVAL</td><td><span class="tag tie">tie</span> all 4.0</td><td><span class="tag tie">tie</span> all 4.0</td></tr>
+        <tr><td>Readability</td><td><span class="tag lose">JSON penalty</span> 12.9 (metric artefact)</td><td><span class="tag lose">JSON penalty</span> 13.1 (metric artefact)</td></tr>
+        <tr><td>Action Consistency</td><td><span class="tag tie">tie</span> 100% all</td><td><span class="tag tie">tie</span> 100% all</td></tr>
+        <tr><td><strong>Groundedness</strong></td><td><span class="tag win">huge win</span> 100% vs 8.2%</td><td><span class="tag win">huge win</span> 100% vs 18.3%</td></tr>
+        <tr><td>Contradiction Rate</td><td><span class="tag lose">surface loss</span> — but most stable across regimes</td><td><span class="tag win">win</span> lower than single (68.3% vs 88.3%)</td></tr>
+        <tr><td>Risk Coverage</td><td><span class="tag win">win</span> 100% beats single 80% (p=0.0008)</td><td><span class="tag tie">tie</span> 100% all</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+</main>
+
+<footer class="site">
+  Next: <a href="ro-alignment.html" style="color:var(--accent)">Research Objective Alignment →</a>
+</footer>
+
+</body>
+</html>

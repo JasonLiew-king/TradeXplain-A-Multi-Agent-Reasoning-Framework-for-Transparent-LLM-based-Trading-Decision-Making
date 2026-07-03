@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>TradeXplain — Test Setup</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<a href="full-report.html" class="pdf-btn">Full Report (PDF)</a>
+
+<header class="site">
+  <h1>1. Test Setup</h1>
+  <div class="subtitle">How the experiments were configured · what tools, models, data, metrics, and evaluation methods were used</div>
+</header>
+
+<nav class="tabs">
+  <a href="index.html">Overview</a>
+  <a href="setup.html" class="active">1. Test Setup</a>
+  <a href="performance.html">2. Performance Results</a>
+  <a href="explainability.html">3. Explainability Results</a>
+  <a href="ro-alignment.html">4. RO Alignment</a>
+</nav>
+
+<main>
+
+  <section class="card">
+    <h2>Experimental design at a glance</h2>
+    <p class="lede">The experiment isolates the inter-agent communication channel as the only independent variable. Every other factor — agent roles, tools, data inputs, execution conditions, position sizing — is identical across the three LLM systems being compared.</p>
+
+    <table class="data">
+      <thead><tr><th>Parameter</th><th>Value</th></tr></thead>
+      <tbody>
+        <tr><td>Asset</td><td>NVIDIA Corporation (NVDA)</td></tr>
+        <tr><td>Bull-regime window</td><td>2 January – 28 March 2024 (61 trading days)</td></tr>
+        <tr><td>Bear-regime window</td><td>2 January – 28 March 2025 (60 trading days)</td></tr>
+        <tr><td>Starting capital</td><td>$100,000</td></tr>
+        <tr><td>Execution mode</td><td>Realistic (commission, slippage, next-bar fill latency)</td></tr>
+        <tr><td>Decision cadence</td><td>1 decision per trading day, executed at next-day open</td></tr>
+        <tr><td>Information cut-off</td><td>Day <em>t</em>'s decision sees only data up to day <em>t − 1</em> (no look-ahead)</td></tr>
+        <tr><td>Position-sizing rule</td><td>Identical ATR-based risk model for every system</td></tr>
+        <tr><td>Total reasoning logs</td><td>363 (3 LLM systems × 121 days)</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="card">
+    <h2>Systems under comparison</h2>
+
+    <h3>Three LLM architectures</h3>
+    <table class="data">
+      <thead><tr><th>System</th><th>Description</th><th>Output Format</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><strong>Single-Agent</strong></td>
+          <td>One monolithic LLM call receives the market snapshot and produces action + rationale</td>
+          <td>Free prose</td>
+        </tr>
+        <tr>
+          <td><strong>Naive Multi-Agent</strong></td>
+          <td>Identical agent set to TradeXplain, but agents pass <em>free-form prose</em> messages between them</td>
+          <td>Free prose</td>
+        </tr>
+        <tr class="highlight">
+          <td><strong>TradeXplain (Structured)</strong></td>
+          <td>Same agents, but every node emits Pydantic-validated JSON with typed fields (<code class="inline">action</code>, <code class="inline">confidence</code>, <code class="inline">risk_flags</code>, <code class="inline">key_factors</code>, <code class="inline">rationale</code>)</td>
+          <td>Structured JSON</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>Four heuristic baselines (context)</h3>
+    <ul>
+      <li><strong>Buy &amp; Hold</strong> — buy on day 1, hold to the end.</li>
+      <li><strong>EMA Crossover</strong> — fast/slow exponential moving average crossover.</li>
+      <li><strong>SMA Crossover</strong> — fast/slow simple moving average crossover.</li>
+      <li><strong>MACD Signal</strong> — MACD line crossing its signal line.</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2>TradeXplain agent architecture</h2>
+    <p>The structured pipeline mimics the workflow of a real trading desk. Each role is a LangGraph node whose output schema is enforced by Pydantic.</p>
+    <ol>
+      <li><strong>Analyst Agents</strong> — produce structured viewpoints on technicals, fundamentals, news, and sentiment.</li>
+      <li><strong>Researcher Debate (Bull vs Bear)</strong> — opposing arguments surface upside catalysts and downside risks.</li>
+      <li><strong>Research Manager (Judge)</strong> — synthesises the debate into a single direction.</li>
+      <li><strong>Trader Agent</strong> — selects <code class="inline">BUY</code> / <code class="inline">SELL</code> / <code class="inline">HOLD</code> and proposes a position size.</li>
+      <li><strong>Risk Debate (Aggressive / Neutral / Conservative)</strong> — stress-tests the trader's proposal.</li>
+      <li><strong>Risk Manager</strong> — final approval, may reduce size or force HOLD.</li>
+      <li><strong>Explainer Module</strong> — renders the typed JSON trace into Normal-mode or Expert-mode prose for end users.</li>
+    </ol>
+  </section>
+
+  <section class="card">
+    <h2>Tools, models, and data</h2>
+
+    <h3>LLM stack</h3>
+    <table class="data">
+      <thead><tr><th>Role</th><th>Model</th><th>Use</th></tr></thead>
+      <tbody>
+        <tr><td>Deep reasoning</td><td><code class="inline">gpt-4o</code></td><td>Analysts, debate, trader, risk manager</td></tr>
+        <tr><td>Quick reasoning</td><td><code class="inline">gpt-4o-mini</code></td><td>Routine summarisation and parsing</td></tr>
+        <tr><td>Explainability judge</td><td><code class="inline">gpt-4o-mini</code></td><td>G-EVAL and contradiction-rate scoring (LLM-as-judge)</td></tr>
+        <tr><td>Cross-rater (validation)</td><td><code class="inline">claude-opus-4-7</code> (Anthropic)</td><td>Second-rater check on 15 sampled explanations</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Data sources</h3>
+    <table class="data">
+      <thead><tr><th>Layer</th><th>Source</th><th>Format</th></tr></thead>
+      <tbody>
+        <tr><td>Price / OHLCV</td><td>Yahoo Finance (cached locally)</td><td>Daily candles</td></tr>
+        <tr><td>Fundamentals</td><td>Alpha Vantage snapshots</td><td>Quarterly P/E, margin, revenue growth, etc.</td></tr>
+        <tr><td>News headlines</td><td>Finnhub local snapshot</td><td>Daily company news strings</td></tr>
+        <tr><td>Social sentiment</td><td>Reddit company-news scrape</td><td>Daily aggregated mentions</td></tr>
+        <tr><td>Technical indicators</td><td>Computed in-pipeline (SMA, EMA, RSI, MACD)</td><td>From OHLCV</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Software stack</h3>
+    <ul>
+      <li><strong>Python</strong> for pipeline orchestration and backtesting</li>
+      <li><strong>LangGraph + LangChain</strong> for agent orchestration and tool wiring</li>
+      <li><strong>Pydantic</strong> for typed inter-agent schemas (the central design lever)</li>
+      <li><strong>ChromaDB</strong> for reflection memory (in-memory in this evaluation)</li>
+      <li><strong>pandas / numpy</strong> for data handling and metric computation</li>
+      <li><strong>matplotlib / plotly</strong> for equity curves and comparison charts</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2>Evaluation metrics</h2>
+
+    <h3>Trading performance (RO1, RO3)</h3>
+    <table class="data">
+      <thead><tr><th>Metric</th><th>What it measures</th><th>Better when</th></tr></thead>
+      <tbody>
+        <tr><td>CR % — Cumulative Return</td><td>Total profit/loss over the test window</td><td>Higher</td></tr>
+        <tr><td>MRR % — Monthly Return Rate</td><td>Compounded monthly growth</td><td>Higher</td></tr>
+        <tr><td>Sharpe Ratio</td><td>Return per unit of overall volatility</td><td>Higher</td></tr>
+        <tr><td>Sortino Ratio</td><td>Return per unit of <em>downside</em> volatility</td><td>Higher</td></tr>
+        <tr><td>MDD % — Max Drawdown</td><td>Worst peak-to-trough loss</td><td>Lower</td></tr>
+        <tr><td>MDDD — Max Drawdown Duration</td><td>Days underwater from peak</td><td>Lower</td></tr>
+        <tr><td>Profit Factor (PF)</td><td>Total winning $ ÷ total losing $</td><td>Higher (&gt; 1)</td></tr>
+        <tr><td>Trades, Win %</td><td>Trade activity and hit rate</td><td>Higher win %</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Explainability (RO2)</h3>
+    <table class="data">
+      <thead><tr><th>Metric</th><th>How computed</th><th>Direction</th></tr></thead>
+      <tbody>
+        <tr><td>G-EVAL (1–5)</td><td>LLM judge with rubric (clarity, completeness, consistency, usefulness)</td><td>Higher</td></tr>
+        <tr><td>Readability (Flesch 0–100)</td><td>Deterministic formula on syllables / sentence length</td><td>Higher</td></tr>
+        <tr><td>Action Consistency %</td><td>Explanation action matches executed action</td><td>Higher</td></tr>
+        <tr><td>Groundedness %</td><td>Explanation cites concrete evidence (numbers, risk flags, named factors)</td><td>Higher</td></tr>
+        <tr><td>Contradiction Rate %</td><td>LLM judge flags self-contradictions</td><td>Lower</td></tr>
+        <tr><td>Risk Coverage %</td><td>Explanation acknowledges at least one risk</td><td>Higher</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Statistical testing</h3>
+    <ul>
+      <li><strong>Chi-square test of independence</strong> on each binary explainability metric × system pair × regime.</li>
+      <li><strong>Fisher's exact test</strong> when contingency cells were sparse (typically at 100% ceilings).</li>
+      <li><strong>Cramer's V</strong> for effect size (0.1 small, 0.3 medium, 0.5 large, 0.8+ huge).</li>
+      <li><strong>Cross-rater validation</strong>: a second LLM family (Claude Opus 4.7) re-graded a stratified random sample of 15 explanations on the same 1–5 G-EVAL rubric, with the author reviewing each score before recording.</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2>Realistic execution model</h2>
+    <p>Trades fill at the next-day open after the decision. Every execution incurs:</p>
+    <ul>
+      <li><strong>Commission:</strong> proportional to trade notional</li>
+      <li><strong>Slippage:</strong> price impact on fill</li>
+      <li><strong>Latency:</strong> next-bar fill (no same-bar execution)</li>
+      <li><strong>ATR-based stop-loss / take-profit / max-holding-period</strong> safety exits that can close positions even when the model outputs HOLD</li>
+    </ul>
+    <div class="callout">
+      <strong>No future leakage:</strong> on day <em>t</em>, every agent sees only information available up to the close of day <em>t − 1</em>. Decisions are placed before the next trading day's open.
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Reproducibility</h2>
+    <p>All decisions, equity curves, agent reasoning logs, and explainability scores are saved to disk and can be regenerated from the same scripts:</p>
+    <table class="data">
+      <thead><tr><th>Script</th><th>Purpose</th></tr></thead>
+      <tbody>
+        <tr><td><code class="inline">evaluation/run_evaluation.py</code></td><td>Backtest each system and build <code class="inline">comparison_results.csv</code></td></tr>
+        <tr><td><code class="inline">evaluation/run_explainability.py</code></td><td>Compute the six explainability metrics on stored agent logs</td></tr>
+        <tr><td><code class="inline">evaluation/run_significance_tests.py</code></td><td>Chi-square / Fisher tests on every binary metric pair</td></tr>
+        <tr><td><code class="inline">evaluation/score_human_vs_g_eval.py</code></td><td>Cross-rater correlation between human grades and G-EVAL</td></tr>
+      </tbody>
+    </table>
+    <p style="margin-top:12px">Per-day reasoning state for every system is preserved at <code class="inline">results/NVDA/{period}/agent_logs/{system}/full_states_log_{date}.json</code> — 363 files providing the audit trail.</p>
+  </section>
+
+</main>
+
+<footer class="site">
+  Next: <a href="performance.html" style="color:var(--accent)">Performance Results →</a>
+</footer>
+
+</body>
+</html>

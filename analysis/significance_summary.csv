@@ -1,0 +1,37 @@
+regime,metric,comparison,pct_a,pct_b,chi2,p,cramers_v,method,significant_at_0.05,succ_a,n_a,succ_b,n_b,system_a,system_b
+2024Q1_bull,Groundedness%,single_agent vs naive_multi_agent,100.0,8.2,99.8512,0.0,0.9047,chi2,✓,61,61,5,61,single_agent,naive_multi_agent
+2024Q1_bull,Groundedness%,single_agent vs tradexplain_structured,100.0,100.0,0.0,1.0,n/a,fisher_exact,✗,61,61,61,61,single_agent,tradexplain_structured
+2024Q1_bull,Groundedness%,naive_multi_agent vs tradexplain_structured,8.2,100.0,99.8512,0.0,0.9047,chi2,✓,5,61,61,61,naive_multi_agent,tradexplain_structured
+2024Q1_bull,RiskCoverage%,single_agent vs naive_multi_agent,80.33,100.0,11.1833,0.000825,0.3028,chi2,✓,49,61,61,61,single_agent,naive_multi_agent
+2024Q1_bull,RiskCoverage%,single_agent vs tradexplain_structured,80.33,100.0,11.1833,0.000825,0.3028,chi2,✓,49,61,61,61,single_agent,tradexplain_structured
+2024Q1_bull,RiskCoverage%,naive_multi_agent vs tradexplain_structured,100.0,100.0,0.0,1.0,n/a,fisher_exact,✗,61,61,61,61,naive_multi_agent,tradexplain_structured
+2024Q1_bull,ActionConsistency%,single_agent vs naive_multi_agent,100.0,100.0,0.0,1.0,n/a,fisher_exact,✗,61,61,61,61,single_agent,naive_multi_agent
+2024Q1_bull,ActionConsistency%,single_agent vs tradexplain_structured,100.0,100.0,0.0,1.0,n/a,fisher_exact,✗,61,61,61,61,single_agent,tradexplain_structured
+2024Q1_bull,ActionConsistency%,naive_multi_agent vs tradexplain_structured,100.0,100.0,0.0,1.0,n/a,fisher_exact,✗,61,61,61,61,naive_multi_agent,tradexplain_structured
+2024Q1_bull,ContradictionRate%,single_agent vs naive_multi_agent,31.15,40.98,0.8887,0.345831,0.0853,chi2,✗,19,61,25,61,single_agent,naive_multi_agent
+2024Q1_bull,ContradictionRate%,single_agent vs tradexplain_structured,31.15,54.1,5.6643,0.017314,0.2155,chi2,✓,19,61,33,61,single_agent,tradexplain_structured
+2024Q1_bull,ContradictionRate%,naive_multi_agent vs tradexplain_structured,40.98,54.1,1.6105,0.204428,0.1149,chi2,✗,25,61,33,61,naive_multi_agent,tradexplain_structured
+2025Q1_bear,Groundedness%,single_agent vs naive_multi_agent,100.0,18.33,79.4711,0.0,0.8138,chi2,✓,60,60,11,60,single_agent,naive_multi_agent
+2025Q1_bear,Groundedness%,single_agent vs tradexplain_structured,100.0,100.0,0.0,1.0,n/a,fisher_exact,✗,60,60,60,60,single_agent,tradexplain_structured
+2025Q1_bear,Groundedness%,naive_multi_agent vs tradexplain_structured,18.33,100.0,79.4711,0.0,0.8138,chi2,✓,11,60,60,60,naive_multi_agent,tradexplain_structured
+2025Q1_bear,RiskCoverage%,single_agent vs naive_multi_agent,100.0,100.0,0.0,1.0,n/a,fisher_exact,✗,60,60,60,60,single_agent,naive_multi_agent
+2025Q1_bear,RiskCoverage%,single_agent vs tradexplain_structured,100.0,100.0,0.0,1.0,n/a,fisher_exact,✗,60,60,60,60,single_agent,tradexplain_structured
+2025Q1_bear,RiskCoverage%,naive_multi_agent vs tradexplain_structured,100.0,100.0,0.0,1.0,n/a,fisher_exact,✗,60,60,60,60,naive_multi_agent,tradexplain_structured
+2025Q1_bear,ActionConsistency%,single_agent vs naive_multi_agent,100.0,100.0,0.0,1.0,n/a,fisher_exact,✗,60,60,60,60,single_agent,naive_multi_agent
+2025Q1_bear,ActionConsistency%,single_agent vs tradexplain_structured,100.0,100.0,0.0,1.0,n/a,fisher_exact,✗,60,60,60,60,single_agent,tradexplain_structured
+2025Q1_bear,ActionConsistency%,naive_multi_agent vs tradexplain_structured,100.0,100.0,0.0,1.0,n/a,fisher_exact,✗,60,60,60,60,naive_multi_agent,tradexplain_structured
+2025Q1_bear,ContradictionRate%,single_agent vs naive_multi_agent,88.33,60.0,11.1345,0.000847,0.3046,chi2,✓,53,60,36,60,single_agent,naive_multi_agent
+2025Q1_bear,ContradictionRate%,single_agent vs tradexplain_structured,88.33,68.33,5.9411,0.014792,0.2225,chi2,✓,53,60,41,60,single_agent,tradexplain_structured
+2025Q1_bear,ContradictionRate%,naive_multi_agent vs tradexplain_structured,60.0,68.33,0.5799,0.446357,0.0695,chi2,✗,36,60,41,60,naive_multi_agent,tradexplain_structured
+2024Q1 vs 2025Q1,Groundedness%,single_agent: 2024Q1 vs 2025Q1,100.0,100.0,0.0,1.0,n/a,fisher_exact,✗,61,61,60,60,single_agent,single_agent
+2024Q1 vs 2025Q1,RiskCoverage%,single_agent: 2024Q1 vs 2025Q1,80.33,100.0,10.9933,0.000914,0.3014,chi2,✓,49,61,60,60,single_agent,single_agent
+2024Q1 vs 2025Q1,ActionConsistency%,single_agent: 2024Q1 vs 2025Q1,100.0,100.0,0.0,1.0,n/a,fisher_exact,✗,61,61,60,60,single_agent,single_agent
+2024Q1 vs 2025Q1,ContradictionRate%,single_agent: 2024Q1 vs 2025Q1,31.15,88.33,38.7112,0.0,0.5656,chi2,✓,19,61,53,60,single_agent,single_agent
+2024Q1 vs 2025Q1,Groundedness%,naive_multi_agent: 2024Q1 vs 2025Q1,8.2,18.33,1.8972,0.16839,0.1252,chi2,✗,5,61,11,60,naive_multi_agent,naive_multi_agent
+2024Q1 vs 2025Q1,RiskCoverage%,naive_multi_agent: 2024Q1 vs 2025Q1,100.0,100.0,0.0,1.0,n/a,fisher_exact,✗,61,61,60,60,naive_multi_agent,naive_multi_agent
+2024Q1 vs 2025Q1,ActionConsistency%,naive_multi_agent: 2024Q1 vs 2025Q1,100.0,100.0,0.0,1.0,n/a,fisher_exact,✗,61,61,60,60,naive_multi_agent,naive_multi_agent
+2024Q1 vs 2025Q1,ContradictionRate%,naive_multi_agent: 2024Q1 vs 2025Q1,40.98,60.0,3.648,0.056137,0.1736,chi2,✗,25,61,36,60,naive_multi_agent,naive_multi_agent
+2024Q1 vs 2025Q1,Groundedness%,tradexplain_structured: 2024Q1 vs 2025Q1,100.0,100.0,0.0,1.0,n/a,fisher_exact,✗,61,61,60,60,tradexplain_structured,tradexplain_structured
+2024Q1 vs 2025Q1,RiskCoverage%,tradexplain_structured: 2024Q1 vs 2025Q1,100.0,100.0,0.0,1.0,n/a,fisher_exact,✗,61,61,60,60,tradexplain_structured,tradexplain_structured
+2024Q1 vs 2025Q1,ActionConsistency%,tradexplain_structured: 2024Q1 vs 2025Q1,100.0,100.0,0.0,1.0,n/a,fisher_exact,✗,61,61,60,60,tradexplain_structured,tradexplain_structured
+2024Q1 vs 2025Q1,ContradictionRate%,tradexplain_structured: 2024Q1 vs 2025Q1,54.1,68.33,2.0157,0.155676,0.1291,chi2,✗,33,61,41,60,tradexplain_structured,tradexplain_structured
